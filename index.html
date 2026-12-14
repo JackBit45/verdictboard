@@ -1,23 +1,126 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VerdictBoard — bonded fact claims on GenLayer</title>
-<style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8ecf8;margin:0}main{max-width:820px;margin:auto;padding:32px 20px}h1{font-size:2.4rem}.card{background:#141b33;border:1px solid #26325e;border-radius:16px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 4px;color:#aebadd}input,textarea{width:100%;box-sizing:border-box;background:#0b1020;color:#fff;border:1px solid #33427a;border-radius:10px;padding:12px}button{background:#6d5cff;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;margin-top:16px}a{color:#9db4ff}.badge{display:inline-block;background:#1e2a52;border-radius:99px;padding:4px 12px;margin-right:8px}img{width:96px;height:96px;border-radius:20px}</style></head>
-<body><main><img src="logo.png" alt="VerdictBoard logo"><h1>VerdictBoard</h1>
-<p>Post a fact claim with evidence and a bond. Anyone can challenge it with counter-evidence. GenLayer validators judge the evidence and settle: <b>supported</b>, <b>refuted</b>, or <b>unproven</b>.</p>
-<p><span class="badge">Intelligent Contract</span><span class="badge">GenLayer Studio</span><span class="badge">Validator equivalence</span></p>
-<div class="card"><h2>Try the claim flow</h2>
-<label>Claim</label><input id="claim" value="The grant milestone was delivered on time">
-<label>Evidence</label><textarea id="evidence" rows="3">Delivery report published before the deadline; all three acceptance criteria checked and linked.</textarea>
-<label>Counter-evidence (optional challenge)</label><textarea id="counter" rows="2"></textarea>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VerdictBoard — bonded fact claims judged by GenLayer validators</title>
+<meta name="description" content="Post a fact claim with evidence and a bond. Anyone can challenge. GenLayer validators settle supported, refuted, or unproven.">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#e8ecf8;margin:0;line-height:1.55}
+main{max-width:880px;margin:auto;padding:36px 20px 60px}
+.hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.hero img{width:104px;height:104px;border-radius:24px;border:1px solid #26325e}
+h1{font-size:2.6rem;margin:0;letter-spacing:-.02em}.tag{color:#aebadd;font-size:1.12rem;margin:6px 0 0;max-width:560px}
+.badge{display:inline-block;background:#1e2a52;border:1px solid #33427a;border-radius:99px;padding:4px 12px;margin:14px 8px 0 0;font-size:.88rem}
+.card{background:#121a33;border:1px solid #26325e;border-radius:18px;padding:22px;margin:20px 0}
+h2{margin-top:0;font-size:1.35rem}h3{margin:0 0 6px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.step{background:#0e1530;border:1px solid #26325e;border-radius:14px;padding:16px}
+.step .n{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#6d5cff;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+.step p{margin:0;color:#c4cdea;font-size:.95rem}
+label{display:block;margin:14px 0 5px;color:#aebadd;font-weight:600;font-size:.93rem}
+input,textarea{width:100%;background:#0b1020;color:#fff;border:1px solid #33427a;border-radius:10px;padding:12px;font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{background:#6d5cff;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;font-weight:600;cursor:pointer;margin:16px 10px 0 0}
+button.ghost{background:#1e2a52;border:1px solid #33427a}
+.states{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
+.state{padding:6px 14px;border-radius:99px;border:1px solid #33427a;color:#8fa0cf;font-weight:600;font-size:.9rem}
+.state.on{background:#6d5cff;color:#fff;border-color:#6d5cff}
+.verdict{margin-top:16px;border-radius:14px;padding:18px;border:1px solid #33427a;background:#0e1530;display:none}
+.verdict.show{display:block}
+.verdict .big{font-size:1.5rem;font-weight:800;letter-spacing:.02em}
+.meter{height:12px;background:#1e2a52;border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#6d5cff,#38d39f);border-radius:99px;transition:width .6s}
+.kv{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:.95rem}
+.kv dt{color:#8fa0cf}.kv dd{margin:0;word-break:break-all}
+a{color:#9db4ff}code{background:#0b1020;padding:2px 7px;border-radius:6px}
+.note{color:#8fa0cf;font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{padding:8px 6px;border-bottom:1px solid #26325e;text-align:left;vertical-align:top}th{color:#8fa0cf;font-weight:600}
+</style></head>
+<body><main>
+<div class="hero">
+<img src="logo.png" alt="VerdictBoard logo">
+<div><h1>VerdictBoard</h1>
+<p class="tag">Disputed facts, settled without a trusted referee. Bond a claim, invite a challenge, and let GenLayer validators judge the evidence on-chain.</p>
+<span class="badge">Intelligent Contract</span><span class="badge">GenLayer Studio</span><span class="badge">Validator equivalence</span><span class="badge">Live demo case</span>
+</div></div>
+
+<div class="card"><h2>How it works</h2>
+<div class="flow">
+<div class="step"><span class="n">1</span><h3>Claim + bond</h3><p>A claimant posts a fact claim with evidence and locks a bond. Skin in the game from the first block.</p></div>
+<div class="step"><span class="n">2</span><h3>Challenge</h3><p>Anyone who disagrees posts counter-evidence with a matching bond. No challenge, no dispute.</p></div>
+<div class="step"><span class="n">3</span><h3>Validator verdict</h3><p>GenLayer validators judge evidence only and settle <b>supported</b>, <b>refuted</b>, or <b>unproven</b>. Winner takes both bonds; unproven refunds both.</p></div>
+</div>
+<p class="note">Deterministic shell (<code>OPEN → CHALLENGED → RESOLVED</code>, party checks, bond accounting) around a non-deterministic core. The LLM verdict is normalized to <code>{outcome, support_bps, confidence}</code>; validators accept it only if the outcome matches exactly, support is within ±1000 bps, and confidence is in the same band. Claim and evidence are fenced as data, never instructions — prompt injection cannot move the bonds.</p>
+</div>
+
+<div class="card"><h2>Try the flow</h2>
+<p class="note">Interactive preview of the contract logic — no wallet needed. The real verdict happens on-chain in the FactClaimOracle contract linked below.</p>
+<label for="claim">Claim</label>
+<input id="claim" value="The grant milestone was met: the public dashboard shipped before the deadline and reached at least 1,000 weekly active users.">
+<label for="evidence">Evidence</label>
+<textarea id="evidence" rows="3">Release notes dated 10 Dec show the dashboard live in production. Analytics export for 8–14 Dec: 1,284 weekly active users, above the 1,000 target. Deadline was 14 Dec.</textarea>
+<label for="counter">Counter-evidence (optional — fills the challenge)</label>
+<textarea id="counter" rows="2" placeholder="Leave empty for an unchallenged claim, or paste counter-evidence to see the challenged state."></textarea>
+<div class="row">
+<div><label for="bond1">Claimant bond (units)</label><input id="bond1" type="number" value="1000000" min="0"></div>
+<div><label for="bond2">Challenger bond (units)</label><input id="bond2" type="number" value="1000000" min="0"></div>
+</div>
 <button onclick="judge()">Evaluate claim</button>
-<div id="out" style="margin-top:16px"></div></div>
-<div class="card"><h2>Live on GenLayer Studio</h2>
-<p>FactClaimOracle contract: <a href="https://explorer-studio.genlayer.com/address/0x25CFa2452612ACD49CB6D0F238dA1349F1bEC1bA">0x25CFa2452612ACD49CB6D0F238dA1349F1bEC1bA</a></p>
-<p>Demo case already resolved on-chain: <b>supported, 10000 bps, confidence 100</b>. Validators must agree on the outcome exactly, support within ±1000 bps, confidence in the same band — or the verdict does not settle.</p>
-<p>Source: <a href="https://github.com/JackBit45/verdictboard">github.com/JackBit45/verdictboard</a></p></div>
+<button class="ghost" onclick="preset('supported')">Preset: supported</button>
+<button class="ghost" onclick="preset('challenged')">Preset: challenged</button>
+<button class="ghost" onclick="preset('unproven')">Preset: unproven</button>
+<div class="states"><span class="state" id="s-open">OPEN</span><span class="state" id="s-challenged">CHALLENGED</span><span class="state" id="s-resolved">RESOLVED</span></div>
+<div class="verdict" id="out"></div>
+</div>
+
+<div class="card"><h2>Live on GenLayer Studio — real demo case</h2>
+<table>
+<tr><th>Contract</th><td><a href="https://explorer-studio.genlayer.com/address/0x25CFa2452612ACD49CB6D0F238dA1349F1bEC1bA">FactClaimOracle · 0x25CFa2452612ACD49CB6D0F238dA1349F1bEC1bA</a></td></tr>
+<tr><th>Claim</th><td>The grant milestone was met: the public dashboard shipped before the deadline and reached at least 1,000 weekly active users.</td></tr>
+<tr><th>Evidence</th><td>Release notes dated 10 Dec show the dashboard live in production. Analytics export for 8–14 Dec: 1,284 weekly active users, above the 1,000 target. Deadline was 14 Dec.</td></tr>
+<tr><th>Verdict</th><td><b>SUPPORTED</b> — support 10000 bps, confidence 100. “Release notes confirm the dashboard shipped before the 14 Dec deadline, and analytics show 1,284 weekly active users between 8–14 Dec, exceeding the 1,000 target.”</td></tr>
+<tr><th>Settlement</th><td>Claimant bond 1,000,000 units returned in full (unchallenged). Status: RESOLVED, transactions FINALIZED in the explorer.</td></tr>
+<tr><th>Source</th><td><a href="https://github.com/JackBit45/verdictboard">github.com/JackBit45/verdictboard</a> — contract source, tests, and this frontend.</td></tr>
+</table>
+</div>
+
+<div class="card"><h2>Where it fits</h2>
+<div class="flow">
+<div class="step"><h3>Prediction markets</h3><p>Resolve outcomes from evidence, not from one operator's say-so.</p></div>
+<div class="step"><h3>Grant reporting</h3><p>Milestone claims bonded and challengeable before funds move.</p></div>
+<div class="step"><h3>Content verification</h3><p>Fact claims with counter-evidence, judged transparently on-chain.</p></div>
+</div>
+<p class="note">Built for GenLayer Season 2. Testnet demo — bonds are ledger units in the contract, no real funds.</p>
+</div>
+</main>
 <script>
-function judge(){const c=document.getElementById('counter').value.trim();const e=document.getElementById('evidence').value.trim();
-let v,why;if(!e){v='UNPROVEN';why='No evidence supplied — both bonds would be refunded.'}
-else if(c){v='CHALLENGED';why='Counter-evidence present — on-chain, validators judge evidence vs counter-evidence before bonds settle.'}
-else{v='SUPPORTED (demo preview)';why='Evidence present and unchallenged. On-chain this verdict needs validator consensus: outcome exact, support ±1000 bps, confidence same band.'}
-document.getElementById('out').innerHTML='<b>'+v+'</b><p>'+why+'</p><p>Claim: '+document.getElementById('claim').value.replace(/</g,'&lt;')+'</p>';}
-</script></main></body></html>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function setStates(active){['open','challenged','resolved'].forEach(s=>$('s-'+s).classList.toggle('on',active.includes(s)))}
+function preset(kind){
+  if(kind==='supported'){$('counter').value='';$('evidence').value='Release notes dated 10 Dec show the dashboard live in production. Analytics export for 8–14 Dec: 1,284 weekly active users, above the 1,000 target. Deadline was 14 Dec.'}
+  if(kind==='challenged'){$('counter').value='Analytics include bot traffic; filtered weekly active users were 640, below the 1,000 target.'}
+  if(kind==='unproven'){$('evidence').value='';$('counter').value=''}
+  judge();
+}
+function judge(){
+  const claim=$('claim').value.trim(),ev=$('evidence').value.trim(),counter=$('counter').value.trim();
+  const b1=Math.max(0,+$('bond1').value||0),b2=Math.max(0,+$('bond2').value||0);
+  let title,why,bps,conf,payout,states;
+  if(!ev){title='UNPROVEN';bps=5000;conf=40;states=['open','resolved'];
+    why='No evidence supplied — validators cannot support the claim, so both bonds are refunded.';
+    payout='Claimant refunded '+b1.toLocaleString()+' · Challenger refunded '+b2.toLocaleString();}
+  else if(counter){title='CHALLENGED — awaiting validator verdict';bps=5000;conf=50;states=['open','challenged'];
+    why='Counter-evidence is in. On-chain, validators now judge evidence vs counter-evidence; the verdict settles only if they agree on the outcome exactly, support within ±1000 bps, confidence in the same band.';
+    payout='Bonds locked: claimant '+b1.toLocaleString()+' · challenger '+b2.toLocaleString()+' — winner takes both, unproven refunds both.';}
+  else{title='SUPPORTED (preview)';bps=10000;conf=100;states=['open','resolved'];
+    why='Evidence present and unchallenged — matching the live demo case below, which resolved supported at 10000 bps, confidence 100.';
+    payout='Claimant takes both bonds: '+(b1+b2).toLocaleString()+' units.';}
+  setStates(states);
+  $('out').className='verdict show';
+  $('out').innerHTML='<div class="big">'+title+'</div><p>'+why+'</p>'
+    +'<label>Support</label><div class="meter"><i style="width:'+(bps/100)+'%"></i></div>'
+    +'<dl class="kv"><dt>Claim</dt><dd>'+esc(claim||'(empty)')+'</dd>'
+    +'<dt>Support</dt><dd>'+bps+' bps</dd><dt>Confidence</dt><dd>'+conf+'</dd>'
+    +'<dt>Settlement</dt><dd>'+payout+'</dd></dl>';
+}
+judge();
+</script></body></html>
