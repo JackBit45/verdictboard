@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VerdictBoard — bonded fact claims on GenLayer</title>
+<style>body{font-family:system-ui,sans-serif;background:#0b1020;color:#e8ecf8;margin:0}main{max-width:820px;margin:auto;padding:32px 20px}h1{font-size:2.4rem}.card{background:#141b33;border:1px solid #26325e;border-radius:16px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 4px;color:#aebadd}input,textarea{width:100%;box-sizing:border-box;background:#0b1020;color:#fff;border:1px solid #33427a;border-radius:10px;padding:12px}button{background:#6d5cff;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;margin-top:16px}a{color:#9db4ff}.badge{display:inline-block;background:#1e2a52;border-radius:99px;padding:4px 12px;margin-right:8px}img{width:96px;height:96px;border-radius:20px}</style></head>
+<body><main><img src="logo.png" alt="VerdictBoard logo"><h1>VerdictBoard</h1>
+<p>Post a fact claim with evidence and a bond. Anyone can challenge it with counter-evidence. GenLayer validators judge the evidence and settle: <b>supported</b>, <b>refuted</b>, or <b>unproven</b>.</p>
+<p><span class="badge">Intelligent Contract</span><span class="badge">GenLayer Studio</span><span class="badge">Validator equivalence</span></p>
+<div class="card"><h2>Try the claim flow</h2>
+<label>Claim</label><input id="claim" value="The grant milestone was delivered on time">
+<label>Evidence</label><textarea id="evidence" rows="3">Delivery report published before the deadline; all three acceptance criteria checked and linked.</textarea>
+<label>Counter-evidence (optional challenge)</label><textarea id="counter" rows="2"></textarea>
+<button onclick="judge()">Evaluate claim</button>
+<div id="out" style="margin-top:16px"></div></div>
+<div class="card"><h2>Live on GenLayer Studio</h2>
+<p>FactClaimOracle contract: <a href="https://explorer-studio.genlayer.com/address/0x25CFa2452612ACD49CB6D0F238dA1349F1bEC1bA">0x25CFa2452612ACD49CB6D0F238dA1349F1bEC1bA</a></p>
+<p>Demo case already resolved on-chain: <b>supported, 10000 bps, confidence 100</b>. Validators must agree on the outcome exactly, support within ±1000 bps, confidence in the same band — or the verdict does not settle.</p>
+<p>Source: <a href="https://github.com/JackBit45/verdictboard">github.com/JackBit45/verdictboard</a></p></div>
+<script>
+function judge(){const c=document.getElementById('counter').value.trim();const e=document.getElementById('evidence').value.trim();
+let v,why;if(!e){v='UNPROVEN';why='No evidence supplied — both bonds would be refunded.'}
+else if(c){v='CHALLENGED';why='Counter-evidence present — on-chain, validators judge evidence vs counter-evidence before bonds settle.'}
+else{v='SUPPORTED (demo preview)';why='Evidence present and unchallenged. On-chain this verdict needs validator consensus: outcome exact, support ±1000 bps, confidence same band.'}
+document.getElementById('out').innerHTML='<b>'+v+'</b><p>'+why+'</p><p>Claim: '+document.getElementById('claim').value.replace(/</g,'&lt;')+'</p>';}
+</script></main></body></html>
